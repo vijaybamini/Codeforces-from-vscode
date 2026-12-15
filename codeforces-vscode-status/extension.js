@@ -1,11 +1,39 @@
+const fs = require("node:fs");
 const http = require("node:http");
+const path = require("node:path");
 const vscode = require("vscode");
 
+function readOrigin(envPath) {
+    try {
+        const config = fs.readFileSync(envPath, "utf8");
+        const match = config.match(/^\s*BRAVE_EXTENSION_ID[ \t]*=[ \t]*(["']?)([a-p]{32})\1[ \t]*(?:#.*)?$/m);
+        return match ? `chrome-extension://${match[2]}` : null;
+    } catch {
+        return null;
+    }
+}
+
 function activate(context) {
+    const folder = vscode.workspace.workspaceFolders?.find(({ uri }) =>
+        uri.scheme === "file" && fs.existsSync(path.join(uri.fsPath, ".cph"))
+    );
+    if (!folder) return;
+    const envPath = path.join(folder.uri.fsPath, ".env");
     const output = vscode.window.createOutputChannel("Codeforces Submissions");
-    const origin = "chrome-extension://hklpodmjmgljhmkciiaklijokbachogn";
+    let origin;
+    function refreshOrigin() {
+        origin = readOrigin(envPath);
+        if (!origin) output.appendLine(`Missing or invalid BRAVE_EXTENSION_ID in ${envPath}`);
+    }
+    const watcher = vscode.workspace.createFileSystemWatcher(new vscode.RelativePattern(folder, ".env"));
+    watcher.onDidCreate(refreshOrigin);
+    watcher.onDidChange(refreshOrigin);
+    watcher.onDidDelete(refreshOrigin);
+    context.subscriptions.push(watcher);
+    refreshOrigin();
+
     const server = http.createServer((request, response) => {
-        if (request.url !== "/status" || request.headers.origin !== origin) {
+        if (!origin || request.url !== "/status" || request.headers.origin !== origin) {
             response.writeHead(403).end();
             return;
         }
