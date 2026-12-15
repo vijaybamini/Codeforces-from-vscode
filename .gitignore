@@ -1,0 +1,5 @@
+.env
+.cph/
+.vscode/
+*.vsix
+node_modules/

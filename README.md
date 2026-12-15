@@ -6,13 +6,16 @@ Submit a saved solution from VS Code and follow the verdict in the **Codeforces 
 
 ## Setup on Windows
 
-You need Brave, VS Code 1.85 or later, and the **Codeforces Pro** extension (`codewithsathya.codeforces-pro`) installed in VS Code. Sign in to [Codeforces](https://codeforces.com/) in the Brave profile you plan to use.
+You need Brave, VS Code 1.85 or later, and the [Codeforces Pro](https://marketplace.visualstudio.com/items?itemName=codewithsathya.codeforces-pro) extension installed in VS Code. Sign in to [Codeforces](https://codeforces.com/) in the Brave profile you plan to use.
+
+On a new laptop, repeat the setup below using the extension ID shown on that laptop. Git ignores `.env`, `.cph/`, and `.vscode/`. Import problems again through Codeforces Pro so their file paths point to the new workspace. For local tests, install your language runtime or compiler and configure any machine-specific paths in VS Code.
 
 ### 1. Load the Brave extension
 
 1. Open `brave://extensions/` and enable **Developer mode**.
 2. Click **Load unpacked** and select [cph-submit-pro-brave](./cph-submit-pro-brave), the folder containing `manifest.json`.
 3. Copy the 32-character ID shown for **CPH Submit Pro (local fix)**.
+4. If the original CPH Submit Pro is enabled, disable it so only one extension reads the submission queue.
 
 ### 2. Configure the workspace
 
