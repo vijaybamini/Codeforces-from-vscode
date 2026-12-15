@@ -6,7 +6,7 @@ const vscode = require("vscode");
 function readOrigin(envPath) {
     try {
         const config = fs.readFileSync(envPath, "utf8");
-        const match = config.match(/^\s*BRAVE_EXTENSION_ID[ \t]*=[ \t]*(["']?)([a-p]{32})\1[ \t]*(?:#.*)?$/m);
+        const match = config.match(/^\s*BROWSER_EXTENSION_ID[ \t]*=[ \t]*(["']?)([a-p]{32})\1[ \t]*(?:#.*)?$/m);
         return match ? `chrome-extension://${match[2]}` : null;
     } catch {
         return null;
@@ -14,16 +14,30 @@ function readOrigin(envPath) {
 }
 
 function activate(context) {
-    const folder = vscode.workspace.workspaceFolders?.find(({ uri }) =>
-        uri.scheme === "file" && fs.existsSync(path.join(uri.fsPath, ".cph"))
-    );
-    if (!folder) return;
+    const folders = vscode.workspace.workspaceFolders?.filter(({ uri }) => uri.scheme === "file") || [];
+    let started = false;
+    function startIfReady() {
+        if (started) return;
+        const folder = folders.find(({ uri }) => fs.existsSync(path.join(uri.fsPath, ".cph")));
+        if (!folder) return;
+        started = true;
+        startListener(context, folder);
+    }
+    for (const folder of folders) {
+        const watcher = vscode.workspace.createFileSystemWatcher(new vscode.RelativePattern(folder, ".cph"), false, true, true);
+        watcher.onDidCreate(startIfReady);
+        context.subscriptions.push(watcher);
+    }
+    startIfReady();
+}
+
+function startListener(context, folder) {
     const envPath = path.join(folder.uri.fsPath, ".env");
     const output = vscode.window.createOutputChannel("Codeforces Submissions");
     let origin;
     function refreshOrigin() {
         origin = readOrigin(envPath);
-        if (!origin) output.appendLine(`Missing or invalid BRAVE_EXTENSION_ID in ${envPath}`);
+        if (!origin) output.appendLine(`Missing or invalid BROWSER_EXTENSION_ID in ${envPath}`);
     }
     const watcher = vscode.workspace.createFileSystemWatcher(new vscode.RelativePattern(folder, ".env"));
     watcher.onDidCreate(refreshOrigin);
@@ -63,7 +77,7 @@ function activate(context) {
         });
     });
     server.on("error", err => output.appendLine("Submission status listener: " + err.message));
-    server.listen(27122, "127.0.0.1");
+    server.listen(27122, "127.0.0.1", () => output.appendLine("Listening for Codeforces submissions."));
     context.subscriptions.push(output, { dispose: () => server.close() });
 }
 
