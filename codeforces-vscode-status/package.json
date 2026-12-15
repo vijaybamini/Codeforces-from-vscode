@@ -1,0 +1,10 @@
+{
+  "name": "codeforces-submission-status",
+  "displayName": "Codeforces Submission Status",
+  "description": "Show local Brave submission updates in VS Code.",
+  "version": "0.1.0",
+  "publisher": "local-workspace",
+  "engines": { "vscode": "^1.85.0" },
+  "activationEvents": ["workspaceContains:.cph"],
+  "main": "./extension.js"
+}

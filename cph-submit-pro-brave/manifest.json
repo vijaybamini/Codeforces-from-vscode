@@ -1,0 +1,45 @@
+{
+  "author": "codewithsathya@gmail.com",
+  "background": {
+    "service_worker": "dist/backgroundScript.js",
+    "type": "module"
+  },
+  "content_scripts": [
+    {
+      "js": [
+        "/dist/csesRetriever.js"
+      ],
+      "matches": [
+        "https://cses.fi/problemset",
+        "https://cses.fi/problemset/",
+        "https://cses.fi/problemset/list",
+        "https://cses.fi/problemset/list/"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "description": "Codeforces Submit add-on for Competitive Programming Helper.",
+  "homepage_url": "https://github.com/codewithsathya/cph-submit",
+  "host_permissions": [
+    "https://codeforces.com/*",
+    "https://cses.fi/*",
+    "http://127.0.0.1/*"
+  ],
+  "icons": {
+    "48": "icon-48.png"
+  },
+  "manifest_version": 3,
+  "name": "CPH Submit Pro (local fix)",
+  "action": {
+    "default_icon": "icon-48.png",
+    "default_title": "Codeforces submission status",
+    "default_popup": "status.html"
+  },
+  "permissions": [
+    "scripting",
+    "webNavigation",
+    "storage",
+    "alarms"
+  ],
+  "version": "1.0.6"
+}
